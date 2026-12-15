@@ -26,6 +26,7 @@ import {
   loadGroupsFromStorage,
   saveGroupsToStorage,
 } from '../storage/groupsStorage';
+import { LoadingScreen } from '../components/LoadingScreen';
 
 interface GameContextValue {
   players: Player[];
@@ -60,7 +61,12 @@ interface GameContextValue {
 
 const GameContext = createContext<GameContextValue | null>(null);
 
+const MIN_LOADING_SCREEN_DURATION_MS = 2000;
+
 export function GameProvider({ children }: { children: React.ReactNode }) {
+  const [isLoadingGroups, setIsLoadingGroups] = useState(true);
+  const [hasMinimumLoadingTimeElapsed, setHasMinimumLoadingTimeElapsed] =
+    useState(false);
   const [players, setPlayers] = useState<Player[]>([]);
   const [groups, setGroups] = useState<PlayerGroup[]>(DEFAULT_GROUPS);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
@@ -81,9 +87,23 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
 
   useEffect(() => {
+    let isMounted = true;
+    const minimumLoadingTimer = setTimeout(() => {
+      if (isMounted) {
+        setHasMinimumLoadingTimeElapsed(true);
+      }
+    }, MIN_LOADING_SCREEN_DURATION_MS);
+
     loadGroupsFromStorage().then((saved) => {
+      if (!isMounted) return;
       setGroups(saved);
+      setIsLoadingGroups(false);
     });
+
+    return () => {
+      isMounted = false;
+      clearTimeout(minimumLoadingTimer);
+    };
   }, []);
 
   const addPlayer = (name: string): string | null => {
@@ -226,7 +246,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         isReadyToStart,
       }}
     >
-      {children}
+      {isLoadingGroups || !hasMinimumLoadingTimeElapsed ? (
+        <LoadingScreen />
+      ) : (
+        children
+      )}
     </GameContext.Provider>
   );
 }
