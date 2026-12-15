@@ -19,6 +19,7 @@ import { GroupEditorModal } from '../components/GroupEditorModal';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { SettingsModal } from '../components/SettingsModal';
 import { useGame } from '../context/GameContext';
+import { useReducedMotion } from '../hooks/useAccessibilityPreferences';
 import { PlayerGroup } from '../logic/groups';
 import { MIN_PLAYERS } from '../logic/players';
 import { ChaosTier } from '../logic/round';
@@ -34,6 +35,7 @@ if (
 }
 
 export default function HomeScreen() {
+  const isReducedMotionEnabled = useReducedMotion();
   const {
     players,
     groups,
@@ -97,12 +99,16 @@ export default function HomeScreen() {
   ];
 
   const handleRemovePlayer = (id: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    if (!isReducedMotionEnabled) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    }
     removePlayer(id);
   };
 
   const handleSelectGroup = (group: PlayerGroup) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    if (!isReducedMotionEnabled) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    }
     selectGroup(group);
   };
 
@@ -135,7 +141,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScreenBackground />
+      <ScreenBackground variant="setup" />
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -162,6 +168,7 @@ export default function HomeScreen() {
                   pressed && styles.buttonPressed,
                 ]}
                 onPress={() => setSettingsModalVisible(true)}
+                accessibilityRole="button"
               >
                 <Text style={styles.settingsButtonText}>⚙️ Settings</Text>
               </Pressable>
@@ -187,7 +194,11 @@ export default function HomeScreen() {
             {/* Permanent Groups */}
             <View style={styles.groupsHeaderRow}>
               <Text style={styles.groupsLabel}>Saved groups</Text>
-              <Pressable onPress={handleOpenNewGroup}>
+              <Pressable
+                style={styles.newGroupButton}
+                onPress={handleOpenNewGroup}
+                accessibilityRole="button"
+              >
                 <Text style={styles.newGroupLink}>+ New group</Text>
               </Pressable>
             </View>
@@ -299,12 +310,17 @@ export default function HomeScreen() {
                       pressed && styles.buttonPressed,
                     ]}
                     onPress={() => toggleCategory(category)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isSelected }}
                   >
                     <Text
                       style={[
                         styles.categoryChipText,
                         isAdult && styles.categoryChipAdultText,
                         isSelected && styles.categoryChipTextSelected,
+                        isAdult &&
+                          isSelected &&
+                          styles.categoryChipAdultTextSelected,
                       ]}
                     >
                       {isAdult ? '🔥 18+' : category}
@@ -352,6 +368,11 @@ export default function HomeScreen() {
                   ]}
                   onPress={() => setImposterCount(imposterCount - 1)}
                   disabled={imposterCount <= 1 || isAnyChaos}
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove one imposter"
+                  accessibilityState={{
+                    disabled: imposterCount <= 1 || isAnyChaos,
+                  }}
                 >
                   <Text style={styles.stepperButtonText}>-</Text>
                 </Pressable>
@@ -369,6 +390,7 @@ export default function HomeScreen() {
                     }
                   }}
                   maxLength={2}
+                  accessibilityLabel="Number of imposters"
                 />
 
                 <Pressable
@@ -383,6 +405,11 @@ export default function HomeScreen() {
                   ]}
                   onPress={() => setImposterCount(imposterCount + 1)}
                   disabled={imposterCount >= maxImposters || isAnyChaos}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add one imposter"
+                  accessibilityState={{
+                    disabled: imposterCount >= maxImposters || isAnyChaos,
+                  }}
                 >
                   <Text style={styles.stepperButtonText}>+</Text>
                 </Pressable>
@@ -442,6 +469,8 @@ export default function HomeScreen() {
                       pressed && styles.buttonPressed,
                     ]}
                     onPress={() => setChaosTier(opt.id)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
                   >
                     <Text
                       style={[
@@ -468,6 +497,8 @@ export default function HomeScreen() {
             ]}
             onPress={handleStart}
             disabled={!isReadyToStart}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !isReadyToStart }}
           >
             <Text
               style={[

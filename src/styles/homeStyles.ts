@@ -4,7 +4,7 @@ import { colors, shadows } from './theme';
 export const homeStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6FB',
+    backgroundColor: colors.background,
   },
   container: {
     flex: 1,
@@ -14,14 +14,14 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 28,
     gap: 16,
   },
   header: {
-    marginBottom: 4,
-    gap: 6,
+    marginBottom: 2,
+    gap: 8,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -29,15 +29,16 @@ export const homeStyles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   settingsButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 18,
-    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    minHeight: 44,
+    paddingVertical: 10,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   settingsButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: colors.textBody,
   },
@@ -46,8 +47,8 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     borderColor: colors.primaryBorder,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: 20,
   },
   tagPillText: {
@@ -57,22 +58,24 @@ export const homeStyles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '900',
     color: colors.textPrimary,
-    letterSpacing: -0.5,
+    letterSpacing: -0.8,
+    lineHeight: 36,
   },
   subtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
+    fontSize: 15,
+    color: colors.textBody,
+    lineHeight: 22,
   },
   stepCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 22,
-    padding: 16,
+    padding: 18,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 12,
+    gap: 15,
     ...shadows.card,
   },
   stepHeader: {
@@ -81,10 +84,10 @@ export const homeStyles = StyleSheet.create({
     gap: 10,
   },
   stepBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primaryDark,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -100,7 +103,7 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
   },
   stepMeta: {
-    fontSize: 13,
+    fontSize: 12,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -108,6 +111,11 @@ export const homeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  newGroupButton: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingLeft: 10,
   },
   groupsLabel: {
     fontSize: 12,
@@ -129,7 +137,7 @@ export const homeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.inputBorder,
     overflow: 'hidden',
@@ -139,7 +147,7 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   groupChipLoad: {
-    paddingVertical: 8,
+    paddingVertical: 11,
     paddingLeft: 12,
     paddingRight: 8,
   },
@@ -152,7 +160,7 @@ export const homeStyles = StyleSheet.create({
     color: colors.primary,
   },
   groupChipEdit: {
-    paddingVertical: 8,
+    paddingVertical: 11,
     paddingLeft: 6,
     paddingRight: 10,
     borderLeftWidth: 1,
@@ -165,11 +173,11 @@ export const homeStyles = StyleSheet.create({
   },
   emptyGroupsText: {
     fontSize: 12,
-    color: colors.textSecondary,
+    color: colors.textBody,
   },
   addPlayerTrigger: {
-    height: 48,
-    borderRadius: 14,
+    height: 52,
+    borderRadius: 16,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -182,7 +190,6 @@ export const homeStyles = StyleSheet.create({
   },
   buttonPressed: {
     opacity: 0.84,
-    transform: [{ scale: 0.98 }],
   },
   errorText: {
     color: colors.danger,
@@ -193,7 +200,8 @@ export const homeStyles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
     textAlign: 'center',
-    paddingVertical: 10,
+    paddingVertical: 14,
+    lineHeight: 20,
   },
   reorderHint: {
     fontSize: 12,
@@ -207,9 +215,9 @@ export const homeStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.white,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    borderRadius: 16,
+    paddingVertical: 11,
+    paddingHorizontal: 13,
     borderWidth: 1,
     borderColor: colors.border,
     gap: 8,
@@ -284,14 +292,14 @@ export const homeStyles = StyleSheet.create({
   },
   categoryChip: {
     paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 22,
+    paddingHorizontal: 16,
+    borderRadius: 18,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.inputBorder,
   },
   categoryChipSelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
   categoryChipAdult: {
@@ -299,8 +307,8 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: '#FFF1F2',
   },
   categoryChipAdultSelected: {
-    backgroundColor: '#E11D48',
-    borderColor: '#E11D48',
+    backgroundColor: '#B63840',
+    borderColor: '#B63840',
   },
   categoryChipText: {
     fontSize: 14,
@@ -310,8 +318,11 @@ export const homeStyles = StyleSheet.create({
   categoryChipAdultText: {
     color: '#BE123C',
   },
-  categoryChipTextSelected: {
+  categoryChipAdultTextSelected: {
     color: colors.white,
+  },
+  categoryChipTextSelected: {
+    color: colors.primaryDark,
   },
   settingRow: {
     flexDirection: 'row',
@@ -329,8 +340,9 @@ export const homeStyles = StyleSheet.create({
   },
   settingSub: {
     fontSize: 12,
-    color: colors.textSecondary,
+    color: colors.textBody,
     marginTop: 2,
+    lineHeight: 17,
   },
   stepper: {
     flexDirection: 'row',
@@ -338,9 +350,9 @@ export const homeStyles = StyleSheet.create({
     gap: 6,
   },
   stepperButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -355,8 +367,8 @@ export const homeStyles = StyleSheet.create({
     lineHeight: 20,
   },
   stepperInput: {
-    width: 44,
-    height: 38,
+    width: 48,
+    height: 42,
     backgroundColor: colors.white,
     borderRadius: 12,
     borderWidth: 1,
@@ -374,9 +386,9 @@ export const homeStyles = StyleSheet.create({
     gap: 8,
   },
   chaosOption: {
-    borderRadius: 14,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 15,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -384,6 +396,7 @@ export const homeStyles = StyleSheet.create({
   chaosOptionSelected: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
+    borderWidth: 1.5,
   },
   chaosOptionTitle: {
     fontSize: 14,
@@ -395,24 +408,25 @@ export const homeStyles = StyleSheet.create({
   },
   chaosOptionSub: {
     fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
+    color: colors.textBody,
+    marginTop: 4,
+    lineHeight: 17,
   },
   footer: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 16,
-    backgroundColor: colors.background,
+    backgroundColor: 'rgba(246, 242, 234, 0.97)',
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
   startButton: {
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: colors.success,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadows.successButton,
+    ...shadows.button,
   },
   startButtonDisabled: {
     backgroundColor: colors.disabledSurface,

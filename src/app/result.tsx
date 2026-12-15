@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FireworksBurst } from '../components/FireworksBurst';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { useGame } from '../context/GameContext';
 import { ChaosTier, RoundType } from '../logic/round';
 import { resultStyles as styles } from '../styles/resultStyles';
@@ -67,6 +68,7 @@ export default function ResultScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ScreenBackground variant="reveal" />
       <FireworksBurst />
 
       <ScrollView

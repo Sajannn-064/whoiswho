@@ -41,6 +41,39 @@ function pickRandomItem<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+function pickChaosRoundType(
+  chaosTier: 'extreme' | 'extreme_pro',
+  previousRoundType?: RoundType
+): RoundType {
+  const outcomes =
+    chaosTier === 'extreme'
+      ? [
+          { type: 'classic' as const, weight: 3 },
+          { type: 'all_imposters' as const, weight: 2 },
+        ]
+      : [
+          { type: 'classic' as const, weight: 3 },
+          { type: 'only_one_real' as const, weight: 3 },
+          { type: 'all_imposters' as const, weight: 2 },
+        ];
+  const eligibleOutcomes =
+    previousRoundType === 'all_imposters'
+      ? outcomes.filter(({ type }) => type !== 'all_imposters')
+      : outcomes;
+  const totalWeight = eligibleOutcomes.reduce(
+    (total, outcome) => total + outcome.weight,
+    0
+  );
+  let choice = Math.random() * totalWeight;
+
+  for (const outcome of eligibleOutcomes) {
+    choice -= outcome.weight;
+    if (choice < 0) return outcome.type;
+  }
+
+  return eligibleOutcomes[eligibleOutcomes.length - 1].type;
+}
+
 function pickRandomIndices(total: number, count: number): Set<number> {
   const indices = Array.from({ length: total }, (_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
@@ -119,6 +152,7 @@ export interface CreateRoundParams {
   showImposterHint: boolean;
   chaosTier: ChaosTier;
   usedByCategory: UsedWordsByCategory;
+  previousRoundType?: RoundType;
 }
 
 export interface CreateRoundResult {
@@ -136,13 +170,14 @@ export function createRound({
   showImposterHint,
   chaosTier,
   usedByCategory,
+  previousRoundType,
 }: CreateRoundParams): CreateRoundResult {
   const isAnyChaos = chaosTier !== 'off';
   const roundType: RoundType =
     chaosTier === 'extreme_pro'
-      ? pickRandomItem<RoundType>(['classic', 'only_one_real', 'all_imposters'])
+      ? pickChaosRoundType('extreme_pro', previousRoundType)
       : chaosTier === 'extreme'
-        ? pickRandomItem<RoundType>(['classic', 'all_imposters'])
+        ? pickChaosRoundType('extreme', previousRoundType)
         : chaosTier === 'lite'
           ? pickRandomItem<RoundType>(['classic', 'only_one_real'])
           : 'classic';

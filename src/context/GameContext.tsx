@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { DEFAULT_GROUPS, PlayerGroup } from '../logic/groups';
 import {
   addPlayer as addPlayerLogic,
@@ -13,6 +19,7 @@ import {
   ChaosTier,
   createInitialUsedWords,
   createRound,
+  RoundType,
   RoundState,
   UsedWordsByCategory,
 } from '../logic/round';
@@ -85,6 +92,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   );
   const [round, setRound] = useState<RoundState | null>(null);
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
+  const previousRoundType = useRef<RoundType | undefined>(undefined);
 
   useEffect(() => {
     let isMounted = true;
@@ -189,9 +197,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       showImposterHint,
       chaosTier,
       usedByCategory,
+      previousRoundType: previousRoundType.current,
     });
     setUsedByCategory(result.nextUsedByCategory);
     setRound(result.round);
+    previousRoundType.current = result.round.roundType;
     setCurrentPlayerIndex(0);
   };
 

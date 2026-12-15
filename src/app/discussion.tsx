@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Alert, BackHandler, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { useGame } from '../context/GameContext';
 import { resultStyles as styles } from '../styles/resultStyles';
 
@@ -53,6 +54,7 @@ export default function DiscussionScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ScreenBackground variant="discussion" />
       <View style={styles.container}>
         <View style={styles.topBar}>
           <View style={styles.categoryPill}>
@@ -70,7 +72,7 @@ export default function DiscussionScreen() {
             <View style={styles.discussionBadge}>
               <Text style={styles.discussionBadgeText}>Discussion Time</Text>
             </View>
-            <Text style={styles.discussionTitle}>First person to speak</Text>
+            <Text style={styles.discussionTitle}>First clue goes to</Text>
             <Text style={styles.starterName}>{round.startingPlayerName}</Text>
             <Text style={styles.discussionHint}>
               Go around the circle giving one clue about your word. When your
@@ -85,6 +87,7 @@ export default function DiscussionScreen() {
             pressed && styles.buttonPressed,
           ]}
           onPress={handleRevealImposter}
+          accessibilityRole="button"
         >
           <Text style={styles.revealImposterButtonText}>
             Reveal the Imposter

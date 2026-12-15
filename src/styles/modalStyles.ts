@@ -212,6 +212,5 @@ export const modalStyles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.82,
-    transform: [{ scale: 0.98 }],
   },
 });

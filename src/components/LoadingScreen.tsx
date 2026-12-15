@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: '#F4F6FB',
+    backgroundColor: colors.background,
     paddingHorizontal: 28,
     paddingVertical: 36,
   },
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     width: 290,
     height: 290,
     borderRadius: 145,
-    backgroundColor: 'rgba(79, 70, 229, 0.08)',
+    backgroundColor: 'rgba(111, 92, 238, 0.09)',
   },
   sideOrb: {
     position: 'absolute',
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     width: 230,
     height: 230,
     borderRadius: 115,
-    backgroundColor: 'rgba(14, 165, 233, 0.07)',
+    backgroundColor: 'rgba(245, 180, 119, 0.11)',
   },
   content: {
     alignItems: 'center',
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    backgroundColor: 'rgba(255, 253, 249, 0.82)',
   },
   eyebrowDot: {
     width: 7,
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    backgroundColor: 'rgba(255, 253, 249, 0.86)',
   },
   loadingText: {
     marginLeft: 10,

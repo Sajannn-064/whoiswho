@@ -13,11 +13,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { useGame } from '../context/GameContext';
+import {
+  useReducedMotion,
+  useScreenReaderEnabled,
+} from '../hooks/useAccessibilityPreferences';
 import { revealStyles as styles } from '../styles/revealStyles';
 
 const HOLD_DURATION_MS = 400;
 
 export default function RevealScreen() {
+  const isReducedMotionEnabled = useReducedMotion();
+  const isScreenReaderEnabled = useScreenReaderEnabled();
   const {
     round,
     currentPlayerIndex,
@@ -76,39 +82,48 @@ export default function RevealScreen() {
   const cardHeight = Math.min(340, Math.max(240, height * 0.39));
 
   const handlePressIn = () => {
+    if (isScreenReaderEnabled) return;
     setIsHolding(true);
     if (holdTimerRef.current) {
       clearTimeout(holdTimerRef.current);
     }
 
-    Animated.spring(scaleAnim, {
-      toValue: 0.97,
-      friction: 8,
-      tension: 140,
-      useNativeDriver: true,
-    }).start();
+    if (!isReducedMotionEnabled) {
+      Animated.spring(scaleAnim, {
+        toValue: 0.985,
+        friction: 8,
+        tension: 140,
+        useNativeDriver: true,
+      }).start();
+    }
 
     holdTimerRef.current = setTimeout(() => {
       setIsRevealed(true);
       setHasViewed(true);
-      Animated.parallel([
-        Animated.timing(flipAnim, {
-          toValue: 1,
-          duration: 220,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scaleAnim, {
-          toValue: 1.02,
-          duration: 200,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]).start();
+      if (isReducedMotionEnabled) {
+        flipAnim.setValue(1);
+        scaleAnim.setValue(1);
+      } else {
+        Animated.parallel([
+          Animated.timing(flipAnim, {
+            toValue: 1,
+            duration: 260,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(scaleAnim, {
+            toValue: 1,
+            duration: 220,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
     }, HOLD_DURATION_MS);
   };
 
   const handlePressOut = () => {
+    if (isScreenReaderEnabled) return;
     setIsHolding(false);
     setIsRevealed(false);
     if (holdTimerRef.current) {
@@ -116,11 +131,47 @@ export default function RevealScreen() {
       holdTimerRef.current = null;
     }
 
+    if (isReducedMotionEnabled) {
+      flipAnim.setValue(0);
+      scaleAnim.setValue(1);
+    } else {
+      Animated.parallel([
+        Animated.timing(flipAnim, {
+          toValue: 0,
+          duration: 180,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(scaleAnim, {
+          toValue: 1,
+          duration: 180,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  };
+
+  const handleAccessibilityPress = () => {
+    if (!isScreenReaderEnabled) return;
+
+    const reveal = !isRevealed;
+    setIsRevealed(reveal);
+    if (reveal) setHasViewed(true);
+
+    if (isReducedMotionEnabled) {
+      flipAnim.stopAnimation();
+      scaleAnim.stopAnimation();
+      flipAnim.setValue(reveal ? 1 : 0);
+      scaleAnim.setValue(1);
+      return;
+    }
+
     Animated.parallel([
       Animated.timing(flipAnim, {
-        toValue: 0,
-        duration: 180,
-        easing: Easing.out(Easing.quad),
+        toValue: reveal ? 1 : 0,
+        duration: 220,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(scaleAnim, {
@@ -190,11 +241,20 @@ export default function RevealScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScreenBackground />
+      <ScreenBackground variant="private" />
       <View style={styles.container}>
         <View style={styles.topBar}>
           <View style={styles.progressPill}>
-            <Text style={styles.progressText}>
+            <Text
+              style={styles.progressText}
+              accessibilityRole="progressbar"
+              accessibilityLabel={`Player ${currentPlayerIndex + 1} of ${totalPlayers}`}
+              accessibilityValue={{
+                min: 1,
+                max: totalPlayers,
+                now: currentPlayerIndex + 1,
+              }}
+            >
               Player {currentPlayerIndex + 1} of {totalPlayers}
             </Text>
           </View>
@@ -216,6 +276,25 @@ export default function RevealScreen() {
               style={styles.cardTouchable}
               onPressIn={handlePressIn}
               onPressOut={handlePressOut}
+              onPress={handleAccessibilityPress}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isScreenReaderEnabled
+                  ? isRevealed
+                    ? currentPlayer.isImposter
+                      ? `Card revealed. You are the imposter.${currentPlayer.cardWord ? ` Your hint is ${currentPlayer.cardWord}.` : ''}${showImposterCategory ? ` Category: ${round.category}.` : ''}`
+                      : `Card revealed. Your word is ${currentPlayer.cardWord}.`
+                    : `Reveal ${currentPlayer.playerName}'s card.`
+                  : `Hold to reveal ${currentPlayer.playerName}'s card`
+              }
+              accessibilityHint={
+                isScreenReaderEnabled
+                  ? isRevealed
+                    ? 'Double tap to hide your card'
+                    : 'Double tap to reveal your card, then double tap again to hide it'
+                  : 'Keep holding to show the secret card, then release to hide it'
+              }
+              accessibilityState={{ expanded: isRevealed }}
             >
               {/* Front (Covered) */}
               <Animated.View
@@ -231,14 +310,24 @@ export default function RevealScreen() {
                     ],
                   },
                 ]}
+                aria-hidden={isRevealed}
+                accessibilityElementsHidden={isRevealed}
+                importantForAccessibility={
+                  isRevealed ? 'no-hide-descendants' : 'auto'
+                }
               >
                 <View style={styles.cardInnerFrame} />
                 <View style={styles.coverIconCircle}>
                   <Text style={styles.coverIconText}>?</Text>
                 </View>
-                <Text style={styles.coverTitle}>Hold to reveal</Text>
+                <Text style={styles.coverEyebrow}>SECRET CARD</Text>
+                <Text style={styles.coverTitle}>
+                  {isScreenReaderEnabled ? 'Tap to reveal' : 'Hold to reveal'}
+                </Text>
                 <Text style={styles.coverSubtitle}>
-                  Release anytime to hide
+                  {isScreenReaderEnabled
+                    ? 'Tap again to hide'
+                    : 'Release anytime to hide'}
                 </Text>
               </Animated.View>
 
@@ -258,10 +347,20 @@ export default function RevealScreen() {
                     ],
                   },
                 ]}
+                aria-hidden={!isRevealed}
+                accessibilityElementsHidden={!isRevealed}
+                importantForAccessibility={
+                  isRevealed ? 'auto' : 'no-hide-descendants'
+                }
               >
                 {currentPlayer.isImposter ? (
                   <>
-                    <Text style={styles.imposterTitle}>
+                    <Text style={styles.revealEyebrow}>YOUR ROLE</Text>
+                    <Text
+                      style={styles.imposterTitle}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
                       You are the imposter
                     </Text>
                     {currentPlayer.cardWord ? (
@@ -278,22 +377,36 @@ export default function RevealScreen() {
                     ) : null}
                   </>
                 ) : (
-                  <Text style={styles.secretWord}>
+                  <>
+                    <Text style={styles.revealEyebrow}>YOUR WORD</Text>
+                    <Text
+                      style={styles.secretWord}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.6}
+                      numberOfLines={2}
+                    >
                     {currentPlayer.cardWord}
-                  </Text>
+                    </Text>
+                  </>
                 )}
               </Animated.View>
             </Pressable>
           </View>
 
-          <Text style={styles.statusHint}>
+          <Text style={styles.statusHint} accessibilityLiveRegion="polite">
             {isRevealed
-              ? 'Release to hide your card'
+              ? isScreenReaderEnabled
+                ? 'Tap the card again to hide your card'
+                : 'Release to hide your card'
               : isHolding
                 ? 'Keep holding...'
                 : hasViewed
-                  ? 'You can hold again to double-check, or pass the phone'
-                  : 'Press and hold the card to view it'}
+                  ? isScreenReaderEnabled
+                    ? 'Tap the card to double-check, or pass the phone'
+                    : 'You can hold again to double-check, or pass the phone'
+                  : isScreenReaderEnabled
+                    ? 'Tap the card to view it'
+                    : 'Press and hold the card to view it'}
           </Text>
         </View>
 

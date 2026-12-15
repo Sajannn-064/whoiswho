@@ -46,7 +46,7 @@ export default function HandoverScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScreenBackground />
+      <ScreenBackground variant="private" />
       <View style={styles.container}>
         <View style={styles.topBar}>
           <View style={styles.progressPill}>
@@ -61,6 +61,9 @@ export default function HandoverScreen() {
 
         <View style={styles.centerContent}>
           <View style={styles.handoverCard}>
+            <View style={styles.handoverSeal}>
+              <Text style={styles.handoverSealText}>NEXT UP</Text>
+            </View>
             <Text style={styles.handoverLabel}>Pass the phone to</Text>
             <Text style={styles.handoverName}>{currentPlayer.playerName}</Text>
             <View style={styles.privacyBox}>
@@ -77,6 +80,8 @@ export default function HandoverScreen() {
             pressed && styles.primaryButtonPressed,
           ]}
           onPress={handleReady}
+          accessibilityRole="button"
+          accessibilityLabel={`I'm ${currentPlayer.playerName}. Show my card.`}
         >
           <Text style={styles.primaryButtonText}>
             I'm {currentPlayer.playerName} — Show Card

@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from '../hooks/useAccessibilityPreferences';
 
 const SPARK_COLORS = [
-  '#4F46E5',
-  '#EC4899',
-  '#F59E0B',
-  '#10B981',
-  '#EF4444',
-  '#06B6D4',
-  '#8B5CF6',
+  '#5D4DE6',
+  '#E45E61',
+  '#E7A936',
+  '#138A72',
+  '#F08B63',
+  '#4CA9B7',
+  '#927AE8',
 ];
 
 interface SparkConfig {
@@ -26,22 +27,22 @@ interface SparkConfig {
  * Runs 100% offline with zero external libraries.
  */
 export function FireworksBurst() {
+  const isReducedMotionEnabled = useReducedMotion();
   const sparks = useMemo<SparkConfig[]>(() => {
     const bursts = [
-      { originX: -70, originY: -40, delay: 0 },
-      { originX: 75, originY: -20, delay: 140 },
-      { originX: 0, originY: -80, delay: 260 },
+      { originX: -64, originY: -42, delay: 0 },
+      { originX: 64, originY: -30, delay: 110 },
     ];
     const items: SparkConfig[] = [];
 
     bursts.forEach((burst, bIdx) => {
-      const count = 12;
+      const count = 9;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + bIdx * 0.2;
         items.push({
           angle,
-          distance: 55 + (i % 3) * 28,
-          size: i % 2 === 0 ? 10 : 7,
+          distance: 48 + (i % 3) * 22,
+          size: i % 2 === 0 ? 8 : 6,
           color: SPARK_COLORS[(i + bIdx * 2) % SPARK_COLORS.length],
           delay: burst.delay,
           originX: burst.originX,
@@ -56,19 +57,28 @@ export function FireworksBurst() {
   const anims = useRef(sparks.map(() => new Animated.Value(0))).current;
 
   useEffect(() => {
+    if (isReducedMotionEnabled) return;
+
+    anims.forEach((anim) => anim.setValue(0));
     const animations = anims.map((anim, index) =>
       Animated.sequence([
         Animated.delay(sparks[index].delay),
         Animated.timing(anim, {
           toValue: 1,
-          duration: 950,
+          duration: 820,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
+          isInteraction: false,
         }),
       ])
     );
     Animated.parallel(animations).start();
-  }, [anims, sparks]);
+    return () => {
+      animations.forEach((animation) => animation.stop());
+    };
+  }, [anims, isReducedMotionEnabled, sparks]);
+
+  if (isReducedMotionEnabled) return null;
 
   return (
     <View style={styles.container} pointerEvents="none">
