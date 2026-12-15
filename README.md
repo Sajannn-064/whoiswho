@@ -25,11 +25,11 @@ The app also supports three randomized round types: Classic, Only One Non-Impost
 
 ### Game setup
 
-![Player and category setup](docs/screenshots/1.jpeg)
+![Player and category setup](assets/screenshots/1.jpeg)
 
 ### Game settings
 
-![Imposter options and game modes](docs/screenshots/2.jpeg)
+![Imposter options and game modes](assets/screenshots/2.jpeg)
 
 ## Run locally
 
