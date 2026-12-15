@@ -23,7 +23,13 @@ The app also supports three randomized round types: Classic, Only One Non-Impost
 
 ## Screenshots
 
-Screenshot assets belong in `docs/`, which is intentionally excluded from version control. No screenshot files were present in this checkout, so there are no images embedded here.
+### Game setup
+
+![Player and category setup](docs/screenshots/1.jpeg)
+
+### Game settings
+
+![Imposter options and game modes](docs/screenshots/2.jpeg)
 
 ## Run locally
 
